@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>プライバシーポリシー | FIREシミュレーター</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --card: #1a2235;
+    --border: #2a3a55;
+    --accent: #f5a623;
+    --text: #e8eaf0;
+    --muted: #8a9bb5;
+    --font-mono: 'Space Mono', monospace;
+    --font-serif: 'Noto Serif JP', serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-serif);
+    min-height: 100vh;
+    line-height: 1.9;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(1px 1px at 20% 30%, rgba(255,255,255,0.3) 0%, transparent 100%),
+      radial-gradient(1px 1px at 70% 60%, rgba(255,255,255,0.2) 0%, transparent 100%),
+      radial-gradient(1.5px 1.5px at 85% 15%, rgba(245,166,35,0.25) 0%, transparent 100%),
+      radial-gradient(1px 1px at 40% 85%, rgba(255,255,255,0.15) 0%, transparent 100%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  nav {
+    position: sticky;
+    top: 0;
+    background: rgba(10,14,26,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    z-index: 100;
+  }
+
+  nav a {
+    color: var(--accent);
+    text-decoration: none;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    opacity: 0.8;
+    transition: opacity 0.2s;
+  }
+  nav a:hover { opacity: 1; }
+
+  nav span {
+    color: var(--border);
+    font-family: var(--font-mono);
+    font-size: 11px;
+  }
+
+  nav .current {
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+  }
+
+  .container {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 60px 24px 100px;
+    position: relative;
+    z-index: 1;
+  }
+
+  header {
+    margin-bottom: 56px;
+    animation: fadeDown 0.7s ease forwards;
+  }
+
+  .label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.35em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .label::before {
+    content: '';
+    display: inline-block;
+    width: 24px;
+    height: 1px;
+    background: var(--accent);
+  }
+
+  h1 {
+    font-size: clamp(1.8rem, 4vw, 2.6rem);
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 16px;
+    letter-spacing: -0.01em;
+  }
+
+  .meta {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+  }
+
+  .divider {
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(90deg, var(--accent) 0%, transparent 60%);
+    margin: 32px 0 48px;
+    opacity: 0.4;
+  }
+
+  section {
+    margin-bottom: 48px;
+    animation: fadeUp 0.6s ease forwards;
+    opacity: 0;
+  }
+  section:nth-child(1) { animation-delay: 0.1s; }
+  section:nth-child(2) { animation-delay: 0.2s; }
+  section:nth-child(3) { animation-delay: 0.3s; }
+  section:nth-child(4) { animation-delay: 0.35s; }
+  section:nth-child(5) { animation-delay: 0.4s; }
+  section:nth-child(6) { animation-delay: 0.45s; }
+  section:nth-child(7) { animation-delay: 0.5s; }
+
+  h2 {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--accent);
+    margin-bottom: 16px;
+    font-family: var(--font-mono);
+    letter-spacing: 0.05em;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  h2::before {
+    content: '';
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  p {
+    font-size: 0.92rem;
+    color: #c8cfe0;
+    margin-bottom: 12px;
+  }
+
+  ul {
+    list-style: none;
+    padding: 0;
+  }
+  ul li {
+    font-size: 0.92rem;
+    color: #c8cfe0;
+    padding: 6px 0 6px 20px;
+    position: relative;
+    border-bottom: 1px solid rgba(42,58,85,0.5);
+  }
+  ul li::before {
+    content: '—';
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+    opacity: 0.6;
+    font-family: var(--font-mono);
+  }
+
+  .highlight-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 8px;
+    padding: 20px 24px;
+    margin-top: 8px;
+  }
+  .highlight-box p {
+    margin: 0;
+    font-size: 0.88rem;
+  }
+
+  a {
+    color: var(--accent);
+    text-decoration: none;
+    border-bottom: 1px solid rgba(245,166,35,0.3);
+    transition: border-color 0.2s;
+  }
+  a:hover { border-color: var(--accent); }
+
+  footer {
+    text-align: center;
+    margin-top: 80px;
+    padding-top: 32px;
+    border-top: 1px solid var(--border);
+  }
+  footer p {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    margin: 0;
+  }
+
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html">← FIREシミュレーター</a>
+  <span>/</span>
+  <span class="current">プライバシーポリシー</span>
+</nav>
+
+<div class="container">
+  <header>
+    <div class="label">Legal</div>
+    <h1>プライバシーポリシー</h1>
+    <p class="meta">最終更新日：<span id="date"></span></p>
+    <div class="divider"></div>
+  </header>
+
+  <section>
+    <h2>基本方針</h2>
+    <p>本サイト「FIREシミュレーター」（以下「当サイト」）は、ユーザーのプライバシーを尊重し、個人情報の保護に努めます。本ポリシーは当サイトにおける情報の取り扱いについて説明するものです。</p>
+  </section>
+
+  <section>
+    <h2>収集する情報</h2>
+    <p>当サイトでは、以下の情報を自動的に収集する場合があります。</p>
+    <ul>
+      <li>アクセスしたページのURL</li>
+      <li>ブラウザの種類・バージョン</li>
+      <li>アクセス日時</li>
+      <li>IPアドレス（個人を特定しない形で処理）</li>
+      <li>リファラー情報（どこから来たか）</li>
+    </ul>
+    <div class="highlight-box">
+      <p>シミュレーターに入力された数値（資産額・年齢など）はサーバーには送信されず、お使いのブラウザ上でのみ処理されます。</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Cookieの使用</h2>
+    <p>当サイトでは、Google Analytics および Google AdSense のためにCookieを使用する場合があります。Cookieはブラウザの設定から無効化することができます。</p>
+    <p>Cookieを無効にした場合でも、シミュレーターの機能はご利用いただけます。</p>
+  </section>
+
+  <section>
+    <h2>Google Analytics</h2>
+    <p>当サイトはアクセス解析のためにGoogle Analytics（Googleが提供するサービス）を使用する場合があります。Google Analyticsはトラフィックデータの収集のためにCookieを使用します。収集されたデータはGoogleのプライバシーポリシーに基づいて管理されます。</p>
+    <p>詳細は <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Googleのプライバシーポリシー</a> をご参照ください。</p>
+  </section>
+
+  <section>
+    <h2>Google AdSense</h2>
+    <p>当サイトは広告配信のためにGoogle AdSenseを使用する場合があります。Googleはユーザーのサイト訪問情報を使用して、適切な広告を表示することがあります。</p>
+    <p>Google の広告に関するプライバシーの詳細は <a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener">こちら</a> をご確認ください。</p>
+  </section>
+
+  <section>
+    <h2>第三者への情報提供</h2>
+    <p>当サイトは、法令に基づく場合を除き、収集した情報を第三者に提供・開示することはありません。</p>
+  </section>
+
+  <section>
+    <h2>免責事項</h2>
+    <p>当サイトのシミュレーション結果はあくまで参考値であり、投資の成果を保証するものではありません。実際の投資判断はご自身の責任において行ってください。</p>
+  </section>
+
+  <section>
+    <h2>お問い合わせ</h2>
+    <p>本ポリシーに関するご質問は、GitHubリポジトリの Issues よりお問い合わせください。</p>
+    <p><a href="https://github.com/poyakotashiki/fire-simulator/issues" target="_blank" rel="noopener">github.com/poyakotashiki/fire-simulator</a></p>
+  </section>
+
+  <footer>
+    <p>© 2026 FIRE Simulator — poyakotashiki.github.io</p>
+  </footer>
+</div>
+
+<script>
+  const d = new Date();
+  document.getElementById('date').textContent =
+    d.getFullYear() + '年' + (d.getMonth()+1) + '月' + d.getDate() + '日';
+</script>
+</body>
+</html>
