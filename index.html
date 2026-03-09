@@ -1,0 +1,412 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0">
+<meta name="description" content="複利計算・FIREシミュレーター。スライダーを動かすだけでFIRE達成年数がリアルタイムで変わる。積立増額で何年短縮できるか即わかる無料ツール。">
+<title>複利計算 × FIREシミュレーター | 無料ツール</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Mono:wght@400;500&family=Noto+Sans+JP:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0f0d;--sf:#111a15;--sf2:#151e12;--bd:#1e3020;--ac:#4ade80;--go:#fbbf24;--fi:#f97316;--tx:#e8f5e0;--mu:#6b8f6e}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--tx);font-family:'Noto Sans JP',sans-serif;min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(74,222,128,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(74,222,128,.025) 1px,transparent 1px);background-size:32px 32px;pointer-events:none;z-index:0}
+.wrap{max-width:600px;margin:0 auto;padding:24px 16px 56px;position:relative;z-index:1}
+.hdr{margin-bottom:26px;padding-bottom:18px;border-bottom:1px solid var(--bd)}
+.ey{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.22em;color:var(--ac);text-transform:uppercase;opacity:.8;margin-bottom:6px}
+h1{font-family:'Playfair Display',serif;font-size:clamp(24px,7vw,38px);font-weight:700;line-height:1.1}
+h1 em{color:var(--ac);font-style:normal}
+.dsc{font-size:12px;color:var(--mu);margin-top:7px;line-height:1.65;font-weight:300}
+.dsc strong{color:var(--tx)}
+/* sticky tab nav */
+.nav{position:sticky;top:0;z-index:100;background:rgba(10,15,13,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--bd);margin:0 -16px;padding:8px 16px 9px;display:flex;gap:3px}
+.nb{flex:1;padding:10px 2px;text-align:center;font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.04em;color:var(--mu);border-radius:5px;cursor:pointer;border:none;background:transparent;transition:background .2s,color .2s}
+.nb.on{background:var(--sf);color:var(--tx);box-shadow:0 1px 5px rgba(0,0,0,.5)}
+/* sections */
+.sec{display:none;padding-top:20px}
+.sec.on{display:block}
+/* cards */
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:6px;padding:20px 16px;margin-bottom:14px;position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--ac),transparent)}
+.card.fc::before{background:linear-gradient(90deg,var(--fi),var(--go),transparent)}
+.ct{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.25em;color:var(--mu);text-transform:uppercase;margin-bottom:18px}
+/* form */
+.fi{margin-bottom:18px}
+.fi:last-child{margin-bottom:0}
+.fl{font-size:12px;color:var(--mu);margin-bottom:8px;display:block}
+.ir{position:relative;display:flex;align-items:center}
+.ir .u{position:absolute;right:14px;font-family:'DM Mono',monospace;font-size:13px;color:var(--mu);pointer-events:none}
+input[type=number]{width:100%;background:var(--sf2);border:1px solid var(--bd);border-radius:4px;padding:14px 44px 14px 14px;color:var(--tx);font-family:'DM Mono',monospace;font-size:16px;outline:none;transition:border-color .2s;-moz-appearance:textfield}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none}
+input[type=number]:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(74,222,128,.08)}
+.sw{display:flex;flex-direction:column;gap:7px}
+.sh{display:flex;justify-content:space-between;align-items:center}
+.sr{font-size:11px;color:var(--mu)}
+.sv{font-family:'DM Mono',monospace;font-size:14px;color:var(--ac);font-weight:500}
+input[type=range]{-webkit-appearance:none;width:100%;height:5px;background:var(--bd);border-radius:3px;outline:none;cursor:pointer;margin:3px 0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:var(--ac);cursor:pointer;box-shadow:0 0 0 3px rgba(74,222,128,.18);transition:box-shadow .2s}
+input[type=range]:active::-webkit-slider-thumb{box-shadow:0 0 0 7px rgba(74,222,128,.22)}
+select{width:100%;background:var(--sf2);border:1px solid var(--bd);border-radius:4px;padding:14px 40px 14px 14px;color:var(--tx);font-family:'Noto Sans JP',sans-serif;font-size:16px;outline:none;cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b8f6e' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
+select:focus{border-color:var(--ac)}
+.dv{height:1px;background:var(--bd);margin:16px 0}
+/* result grid */
+.rg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+.rb{background:var(--sf2);border:1px solid var(--bd);border-radius:4px;padding:13px 13px 11px}
+.rb.wide{grid-column:1/-1}
+.rl{font-size:9px;color:var(--mu);letter-spacing:.14em;text-transform:uppercase;margin-bottom:7px}
+.rv{font-family:'DM Mono',monospace;font-size:clamp(16px,5vw,22px);font-weight:500;line-height:1}
+.rv.g{color:var(--ac)}.rv.o{color:var(--go)}.rv.w{color:var(--tx)}
+.rs{font-size:10px;color:var(--mu);margin-top:5px;line-height:1.5}
+/* chart */
+.ca{position:relative;height:175px;margin-bottom:4px}
+canvas{width:100%!important;height:100%!important}
+/* table */
+.tw{overflow-x:auto;margin-top:14px;border-radius:4px;border:1px solid var(--bd)}
+table{width:100%;border-collapse:collapse;font-family:'DM Mono',monospace;font-size:11px;min-width:260px}
+thead th{text-align:left;padding:8px 10px;border-bottom:1px solid var(--bd);color:var(--mu);font-size:9px;letter-spacing:.12em;text-transform:uppercase;background:var(--sf2)}
+tbody tr{border-bottom:1px solid rgba(30,48,32,.4)}
+tbody tr:last-child{border-bottom:none}
+tbody tr.fr td{color:var(--fi)!important;font-weight:500}
+tbody tr.fr{background:rgba(249,115,22,.05)}
+tbody td{padding:9px 10px;color:var(--tx)}
+tbody td:nth-child(2){color:var(--ac)}
+tbody td:nth-child(3){color:var(--go)}
+/* fire counter */
+.fcc{background:rgba(249,115,22,.05);border:1px solid rgba(249,115,22,.2);border-radius:5px;padding:20px 18px;margin-bottom:14px;transition:background .4s,border-color .4s}
+.fcc.ok{background:rgba(74,222,128,.05);border-color:rgba(74,222,128,.22)}
+.fcl{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.2em;color:var(--fi);text-transform:uppercase;margin-bottom:8px;transition:color .4s}
+.fcc.ok .fcl{color:var(--ac)}
+.fnr{display:flex;align-items:baseline;gap:8px;margin-bottom:6px}
+.fcn{font-family:'Playfair Display',serif;font-size:clamp(52px,16vw,80px);color:var(--fi);line-height:1;font-weight:700;transition:color .4s}
+.fcc.ok .fcn{color:var(--ac)}
+.fcu{font-family:'DM Mono',monospace;font-size:16px;color:var(--mu)}
+.fcm{font-size:11px;color:var(--mu);line-height:1.9}
+/* progress */
+.pw{margin-bottom:18px}
+.ph{display:flex;justify-content:space-between;font-family:'DM Mono',monospace;font-size:10px;color:var(--mu);margin-bottom:6px}
+.pp{color:var(--fi);transition:color .4s}
+.pp.dn{color:var(--ac)}
+.pt{height:7px;background:var(--bd);border-radius:4px;overflow:hidden}
+.pb{height:100%;background:linear-gradient(90deg,var(--fi),var(--go));border-radius:4px;transition:width .7s cubic-bezier(.4,0,.2,1)}
+.pb.dn{background:linear-gradient(90deg,var(--ac),#86efac)}
+.pe{display:flex;justify-content:space-between;font-family:'DM Mono',monospace;font-size:10px;color:var(--mu);margin-top:5px}
+/* hints */
+.hw{display:flex;flex-direction:column;gap:8px}
+.ht{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.2em;color:var(--mu);text-transform:uppercase;margin-bottom:2px}
+.hn{display:flex;align-items:flex-start;gap:9px;padding:12px 13px;background:rgba(74,222,128,.03);border:1px solid rgba(74,222,128,.1);border-radius:4px;font-size:12px}
+.hn .hk{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.1em;color:var(--ac);background:rgba(74,222,128,.1);padding:3px 8px;border-radius:2px;white-space:nowrap;flex-shrink:0;margin-top:2px}
+.hn .hm{color:var(--mu);line-height:1.75}
+.hn .hm strong{color:var(--tx);font-weight:500}
+.hn .hm em{color:var(--ac);font-style:normal;font-family:'DM Mono',monospace}
+footer{margin-top:28px;padding-top:14px;border-top:1px solid var(--bd);text-align:center;font-size:10px;color:var(--mu);font-family:'DM Mono',monospace;line-height:2}
+@keyframes fu{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.card{animation:fu .35s ease both}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hdr">
+  <div class="ey">Free Tool &middot; v3.0 Mobile</div>
+  <h1>複利計算 &times; <em>FIRE</em><br>シミュレーター</h1>
+  <p class="dsc">スライダーを動かすだけで<strong>FIRE達成年数がリアルタイムで変わる</strong>。積立増額・利率アップで何年短縮できるか即わかる。</p>
+</header>
+
+<nav class="nav">
+  <button class="nb on" id="nb-i" onclick="sw('i')">&#9881; 設定</button>
+  <button class="nb"    id="nb-r" onclick="sw('r')">&#128202; 結果</button>
+  <button class="nb"    id="nb-f" onclick="sw('f')">&#128293; FIRE</button>
+</nav>
+
+<!-- 設定タブ -->
+<div class="sec on" id="s-i">
+  <div class="card">
+    <div class="ct">基本設定</div>
+    <div class="fi">
+      <label class="fl">元本（初期投資額）</label>
+      <div class="ir"><input type="number" id="principal" value="1000000" min="0" step="10000" inputmode="numeric"><span class="u">円</span></div>
+    </div>
+    <div class="fi">
+      <label class="fl">年利率</label>
+      <div class="sw"><div class="sh"><span class="sr">0.1%〜20%</span><span class="sv" id="rateD">5.0%</span></div><input type="range" id="rate" min="0.1" max="20" step="0.1" value="5"></div>
+    </div>
+    <div class="fi">
+      <label class="fl">運用期間</label>
+      <div class="sw"><div class="sh"><span class="sr">1年〜50年</span><span class="sv" id="yearsD">20年</span></div><input type="range" id="years" min="1" max="50" step="1" value="20"></div>
+    </div>
+    <div class="fi">
+      <label class="fl">複利計算の頻度</label>
+      <select id="freq">
+        <option value="1">年1回</option><option value="2">半年1回</option>
+        <option value="4">四半期1回</option><option value="12" selected>月1回</option>
+        <option value="365">日次</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="ct">追加積立（任意）</div>
+    <div class="fi">
+      <label class="fl">月額積立額</label>
+      <div class="ir"><input type="number" id="monthly" value="30000" min="0" step="1000" inputmode="numeric"><span class="u">円</span></div>
+    </div>
+    <div class="fi">
+      <label class="fl">積立タイミング</label>
+      <select id="timing"><option value="end" selected>期末（後払い）</option><option value="start">期首（前払い）</option></select>
+    </div>
+    <div class="dv"></div>
+    <div class="fi">
+      <label class="fl">インフレ率</label>
+      <div class="sw"><div class="sh"><span class="sr">0%〜5%</span><span class="sv" id="inflD">2.0%</span></div><input type="range" id="inflation" min="0" max="5" step="0.1" value="2"></div>
+    </div>
+    <div class="fi">
+      <label class="fl">税率（運用益）</label>
+      <div class="sw"><div class="sh"><span class="sr">0%〜55%</span><span class="sv" id="taxD">20.3%</span></div><input type="range" id="tax" min="0" max="55" step="0.1" value="20.3"></div>
+    </div>
+  </div>
+
+  <!-- 設定タブ内クイック結果 -->
+  <div class="card">
+    <div class="ct">クイック結果</div>
+    <div class="rg">
+      <div class="rb wide"><div class="rl">最終資産額</div><div class="rv g" id="qTotal">—</div><div class="rs" id="qReal"></div></div>
+      <div class="rb"><div class="rl">運用益</div><div class="rv o" id="qGain">—</div></div>
+      <div class="rb"><div class="rl">ROI</div><div class="rv w" id="qRoi">—</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- 結果タブ -->
+<div class="sec" id="s-r">
+  <div class="card">
+    <div class="ct">シミュレーション結果</div>
+    <div class="rg">
+      <div class="rb wide"><div class="rl">最終資産額</div><div class="rv g" id="totalVal">—</div><div class="rs" id="realVal"></div></div>
+      <div class="rb"><div class="rl">利息・運用益</div><div class="rv o" id="interestVal">—</div><div class="rs" id="afterTaxVal"></div></div>
+      <div class="rb"><div class="rl">総投資元本</div><div class="rv w" id="investedVal">—</div><div class="rs" id="roiVal"></div></div>
+    </div>
+    <div class="ca"><canvas id="chart"></canvas></div>
+    <div class="tw">
+      <table>
+        <thead><tr><th>年</th><th>資産残高</th><th>運用益</th><th>投資額</th></tr></thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- FIREタブ -->
+<div class="sec" id="s-f">
+  <div class="card fc">
+    <div class="ct">&#128293; FIRE 設定</div>
+    <div class="fi">
+      <label class="fl">月間生活費（目標）</label>
+      <div class="ir"><input type="number" id="livingCost" value="200000" min="0" step="10000" inputmode="numeric"><span class="u">円</span></div>
+    </div>
+    <div class="fi">
+      <label class="fl">安全引出率（4%ルール推奨）</label>
+      <div class="sw"><div class="sh"><span class="sr">2%〜6%</span><span class="sv" id="wdD">4.0%</span></div><input type="range" id="withdrawRate" min="2" max="6" step="0.1" value="4"></div>
+    </div>
+  </div>
+
+  <!-- 大カウンター -->
+  <div class="fcc" id="fcc">
+    <div class="fcl" id="fcl">FIREまであと</div>
+    <div class="fnr">
+      <div class="fcn" id="fcn">—</div>
+      <div class="fcu" id="fcu">年</div>
+    </div>
+    <div class="fcm" id="fcm"></div>
+  </div>
+
+  <!-- プログレスバー -->
+  <div class="pw">
+    <div class="ph"><span>資産進捗</span><span class="pp" id="pp">0%</span></div>
+    <div class="pt"><div class="pb" id="pb" style="width:0%"></div></div>
+    <div class="pe"><span id="pl">元本</span><span id="pr">FIRE目標</span></div>
+  </div>
+
+  <!-- ショートカットヒント -->
+  <div class="hw" id="hw"></div>
+</div>
+
+<footer>複利計算 &times; FIREシミュレーター &nbsp;|&nbsp; 情報提供目的。投資判断は自己責任で。</footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script>
+const fmt  = n => '\u00a5' + Math.round(n).toLocaleString('ja-JP');
+const fmtM = n => n >= 1e8 ? (n/1e8).toFixed(1) + '\u5104\u5186' : n >= 1e4 ? Math.round(n/1e4) + '\u4e07\u5186' : fmt(n);
+const pct  = n => n.toFixed(1) + '%';
+const $    = id => document.getElementById(id);
+let CI     = null;
+
+function sw(t) {
+  ['i','r','f'].forEach(s => {
+    $('s-' + s).classList.toggle('on', s === t);
+    $('nb-' + s).classList.toggle('on', s === t);
+  });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function sim(P, r, n, add, tim, Y) {
+  const ap = add * 12 / n, rp = r / n;
+  const d = []; let b = P;
+  for (let y = 1; y <= Y; y++) {
+    for (let p = 0; p < n; p++) {
+      if (tim === 'start') b += ap;
+      b *= (1 + rp);
+      if (tim === 'end') b += ap;
+    }
+    d.push({ year: y, balance: b, inv: P + add * 12 * y });
+  }
+  return d;
+}
+
+function getFY(data, tgt) {
+  for (let i = 0; i < data.length; i++) if (data[i].balance >= tgt) return data[i].year;
+  return null;
+}
+
+function calc() {
+  const P   = parseFloat($('principal').value)   || 0;
+  const r   = parseFloat($('rate').value)        / 100;
+  const Y   = parseInt($('years').value);
+  const n   = parseInt($('freq').value);
+  const add = parseFloat($('monthly').value)     || 0;
+  const tim = $('timing').value;
+  const inf = parseFloat($('inflation').value)   / 100;
+  const tax = parseFloat($('tax').value)         / 100;
+  const lv  = parseFloat($('livingCost').value)  || 0;
+  const wdr = parseFloat($('withdrawRate').value)/ 100;
+  const tgt = lv * 12 / wdr;
+
+  const yd  = sim(P, r, n, add, tim, Y);
+  const fin = yd[Y - 1].balance;
+  const inv = P + add * 12 * Y;
+  const gain = fin - inv;
+  const real = (inv + gain * (1 - tax)) / Math.pow(1 + inf, Y);
+  const roi  = (gain / inv) * 100;
+
+  // 基本結果
+  const fFin  = fmt(fin);
+  const fReal = '\u5b9f\u8cea: ' + fmt(real) + '\uff08\u7a0e\u5f8c\u30fb\u30a4\u30f3\u30d5\u30ec\u8abf\u6574\uff09';
+  $('totalVal').textContent = $('qTotal').textContent = fFin;
+  $('realVal').textContent  = $('qReal').textContent  = fReal;
+  $('interestVal').textContent = $('qGain').textContent = fmt(gain);
+  $('afterTaxVal').textContent = '\u7a0e\u5f8c: ' + fmt(gain * (1 - tax));
+  $('investedVal').textContent = fmt(inv);
+  $('roiVal').textContent = $('qRoi').textContent = 'ROI: +' + pct(roi);
+
+  // テーブル
+  const fyr = getFY(yd, tgt);
+  const tb  = $('tableBody');
+  tb.innerHTML = '';
+  const step = Y > 20 ? 5 : Y > 10 ? 2 : 1;
+  yd.forEach(d => {
+    if (d.year % step !== 0 && d.year !== Y && d.year !== fyr) return;
+    const g  = d.balance - d.inv;
+    const tr = document.createElement('tr');
+    if (d.year === fyr) tr.classList.add('fr');
+    tr.innerHTML = '<td>' + d.year + '\u5e74' + (d.year === fyr ? ' \ud83d\udd25' : '') + '</td><td>' + fmt(d.balance) + '</td><td>' + fmt(g) + '</td><td>' + fmt(d.inv) + '</td>';
+    tb.appendChild(tr);
+  });
+
+  // FIREカウンター
+  const box = $('fcc'), lbl = $('fcl'), num = $('fcn'), un = $('fcu'), meta = $('fcm');
+  if (fyr !== null) {
+    box.classList.add('ok');
+    lbl.textContent = '\ud83c\udf89 FIRE\u9054\u6210\u307e\u3067';
+    num.textContent = fyr;
+    un.textContent  = '\u5e74\u5f8c';
+    meta.innerHTML  = 'FIRE\u76ee\u6a19: ' + fmtM(tgt) + '\u3000\u9054\u6210\u6642\u8cc7\u7523: ' + fmtM(yd[fyr - 1].balance) + '<br>\u6708' + fmtM(lv) + '\u3092\u5f15\u51fa\u7387' + pct(wdr * 100) + '\u3067\u6c38\u7d9a\u30ab\u30d0\u30fc';
+  } else {
+    box.classList.remove('ok');
+    lbl.textContent = 'FIRE\u307e\u3067\u3042\u3068\uff08\u671f\u9593\u5185\u672a\u9054\uff09';
+    num.textContent = '\u672a\u9054';
+    un.textContent  = '';
+    meta.innerHTML  = 'FIRE\u76ee\u6a19: ' + fmtM(tgt) + '\u3000\u4e0d\u8db3: ' + fmtM(tgt - fin) + '<br>\u5230\u9054\u7387: ' + Math.min(fin / tgt * 100, 100).toFixed(1) + '%';
+  }
+
+  // プログレス
+  const pg = Math.min(fin / tgt * 100, 100);
+  $('pb').style.width = pg + '%';
+  $('pb').classList.toggle('dn', pg >= 100);
+  $('pp').classList.toggle('dn', pg >= 100);
+  $('pp').textContent = pg.toFixed(1) + '%';
+  $('pl').textContent = fmtM(P);
+  $('pr').textContent = fmtM(tgt);
+
+  // ショートカットヒント
+  const hw = $('hw');
+  hw.innerHTML = '';
+  if (tgt > 0) {
+    const hints = [], b50 = sim(P, r, n, add, tim, 50), bfy = getFY(b50, tgt);
+    const push = (tag, label, ny) => {
+      if (ny === null) return;
+      if (bfy !== null && bfy - ny > 0)
+        hints.push({ tag, msg: label + ' \u2192 <em>' + ny + '\u5e74\u5f8c</em>\u9054\u6210\uff08<strong>' + (bfy - ny) + '\u5e74\u77ed\u7e2e\uff01</strong>\uff09' });
+      else if (bfy === null)
+        hints.push({ tag, msg: label + '\u306b\u3059\u308b\u3068 <em>' + ny + '\u5e74\u5f8c</em> FIRE\u9054\u6210\uff01' });
+    };
+    [10000, 30000, 50000].forEach(x => push('\u7a4d\u7acbUP', '\u7a4d\u7acb <strong>+' + fmtM(x) + '/\u6708</strong>', getFY(sim(P, r, n, add + x, tim, 50), tgt)));
+    [1, 2].forEach(x => push('\u5229\u7387UP', '\u5e74\u5229 <strong>+' + x + '%\uff08' + pct((r + x / 100) * 100) + '\uff09</strong>', getFY(sim(P, r + x / 100, n, add, tim, 50), tgt)));
+    [10000, 30000].forEach(x => { const nt = (lv - x) * 12 / wdr; if (nt > 0) push('\u652f\u51faDOWN', '\u751f\u6d3b\u8cbb <strong>\u6708-' + fmtM(x) + '</strong>', getFY(b50, nt)); });
+
+    if (hints.length > 0) {
+      const t = document.createElement('div');
+      t.className = 'ht';
+      t.textContent = '\u2726 \u30b7\u30e7\u30fc\u30c8\u30ab\u30c3\u30c8\u30d2\u30f3\u30c8';
+      hw.appendChild(t);
+      hints.slice(0, 5).forEach(h => {
+        const d = document.createElement('div');
+        d.className = 'hn';
+        d.innerHTML = '<span class="hk">' + h.tag + '</span><span class="hm">' + h.msg + '</span>';
+        hw.appendChild(d);
+      });
+    }
+  }
+
+  // チャート
+  if (CI) CI.destroy();
+  const ctx = $('chart').getContext('2d');
+  const ds = [
+    { label: '\u8cc7\u7523\u6b8b\u9ad8',   data: yd.map(d => d.balance), borderColor: '#4ade80', backgroundColor: 'rgba(74,222,128,.08)', borderWidth: 2,   fill: true,  tension: 0.4, pointRadius: 0, pointHoverRadius: 5 },
+    { label: '\u7d2f\u8a08\u6295\u8cc7\u984d', data: yd.map(d => d.inv),     borderColor: '#fbbf24', backgroundColor: 'rgba(251,191,36,.04)', borderWidth: 1.5, fill: false, tension: 0.4, pointRadius: 0, pointHoverRadius: 5, borderDash: [4, 4] }
+  ];
+  if (tgt > 0) ds.push({ label: 'FIRE\u76ee\u6a19', data: yd.map(() => tgt), borderColor: '#f97316', backgroundColor: 'transparent', borderWidth: 1.5, borderDash: [6, 3], fill: false, pointRadius: 0 });
+
+  CI = new Chart(ctx, {
+    type: 'line',
+    data: { labels: yd.map(d => d.year + '\u5e74'), datasets: ds },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { labels: { color: '#6b8f6e', font: { family: 'DM Mono', size: 10 }, boxWidth: 10, padding: 10 } },
+        tooltip: { backgroundColor: '#111a15', borderColor: '#1e3020', borderWidth: 1, titleColor: '#6b8f6e', bodyColor: '#e8f5e0', titleFont: { family: 'DM Mono', size: 9 }, bodyFont: { family: 'DM Mono', size: 11 }, callbacks: { label: c => ' ' + c.dataset.label + ': \u00a5' + Math.round(c.raw).toLocaleString() } }
+      },
+      scales: {
+        x: { ticks: { color: '#6b8f6e', font: { family: 'DM Mono', size: 9 }, maxTicksLimit: 7 }, grid: { color: 'rgba(30,48,32,.35)' } },
+        y: { ticks: { color: '#6b8f6e', font: { family: 'DM Mono', size: 9 }, callback: v => '\u00a5' + (v >= 1e8 ? (v/1e8).toFixed(1) + '\u5104' : v >= 1e4 ? (v/1e4).toFixed(0) + '\u4e07' : v) }, grid: { color: 'rgba(30,48,32,.35)' } }
+      }
+    }
+  });
+}
+
+// イベントリスナー
+[['rate', '%'], ['years', '\u5e74'], ['inflation', '%'], ['tax', '%']].forEach(([id, u]) => {
+  const el = $(id);
+  const disp = id === 'rate' ? $('rateD') : id === 'years' ? $('yearsD') : id === 'inflation' ? $('inflD') : $('taxD');
+  el.addEventListener('input', () => { disp.textContent = parseFloat(el.value).toFixed(id === 'years' ? 0 : 1) + u; calc(); });
+});
+$('withdrawRate').addEventListener('input', () => { $('wdD').textContent = parseFloat($('withdrawRate').value).toFixed(1) + '%'; calc(); });
+['principal', 'monthly', 'freq', 'timing', 'livingCost'].forEach(id => {
+  $(id).addEventListener('input', calc);
+  $(id).addEventListener('change', calc);
+});
+calc();
+</script>
+</body>
+</html>
